@@ -1,0 +1,331 @@
+<?xml version="1.0"?>
+<!-- SolidWorks to URDF Exporter ciktisindan duzenlendi.
+     Paket adi: lidar_robot_description  (nokta iceren paket adi ROS'ta gecersiz) -->
+<robot name="lidar_robot">
+
+  <!-- ================= ZEMIN IZDUSUMU =================
+       KDL kok linkte atalet kabul etmedigi icin ataletsiz bir kok link.
+       Zemin seviyesinde; base_link 47.5 mm yukarida (teker merkezi -13 mm + yaricap 34.5 mm). -->
+  <link name="base_footprint" />
+
+  <joint name="base_footprint_joint" type="fixed">
+    <origin xyz="0 0 0.0475" rpy="0 0 0" />
+    <parent link="base_footprint" />
+    <child link="base_link" />
+  </joint>
+
+  <!-- ================= GOVDE ================= -->
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0.01 0 0.015" rpy="0 0 0" />
+      <mass value="0.279878614822866" />
+      <inertia ixx="0.00167" ixy="-0" ixz="0"
+               iyy="0.00205" iyz="0" izz="0.00362" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://lidar_robot_description/meshes/base_link.STL" />
+      </geometry>
+      <material name="govde_gri">
+        <color rgba="0.894 0.894 0.894 1" />
+      </material>
+    </visual>
+    <!-- Govde plakasi: 200 x 180 x 8 mm (base_link.STL ile ayni) -->
+    <collision>
+      <origin xyz="0 0 0.004" rpy="0 0 0" />
+      <geometry>
+        <box size="0.2 0.18 0.008" />
+      </geometry>
+    </collision>
+
+    <!-- SARHOS TEKER: SolidWorks ciktisinda yoktu (base_link.STL sadece plaka).
+         Zemin base_link'in 47.5 mm altinda (teker merkezi -13 mm, yaricap 34.5 mm).
+         Kure: yaricap 17.5 mm, merkez z = -47.5 + 17.5 = -30 mm -->
+    <visual>
+      <origin xyz="0.075 0 -0.03" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0175" />
+      </geometry>
+      <material name="teker_siyah">
+        <color rgba="0.1 0.1 0.1 1" />
+      </material>
+    </visual>
+    <visual>  <!-- kureyi plakaya baglayan ayak, sadece gorunus -->
+      <origin xyz="0.075 0 -0.008" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.006" length="0.016" />
+      </geometry>
+      <material name="teker_siyah">
+        <color rgba="0.1 0.1 0.1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.075 0 -0.03" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.0175" />
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- ================= SOL TEKER ================= -->
+  <link name="left_wheel">
+    <inertial>
+      <origin xyz="7.5572E-07 -0.012165 2.0189E-07" rpy="0 0 0" />
+      <mass value="0.16888" />
+      <inertia ixx="6.7547E-05" ixy="1.4856E-09" ixz="-6.2522E-10"
+               iyy="0.00011323" iyz="3.564E-10" izz="6.755E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://lidar_robot_description/meshes/left_wheel.STL" />
+      </geometry>
+      <material name="teker_siyah">
+        <color rgba="0.1 0.1 0.1 1" />
+      </material>
+    </visual>
+    <!-- Disli lastik mesh'i yerine duz silindir (lastik: 69 mm cap, 26 mm genislik) -->
+    <collision>
+      <origin xyz="0 -0.013 0" rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.0345" length="0.026" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <origin xyz="-0.039 0.1263 -0.013" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="left_wheel" />
+    <!-- DUZELTILDI: 0 -1 0 idi. Iki teker de ayni eksende olmali -->
+    <axis xyz="0 1 0" />
+    <limit effort="10" velocity="20" />
+  </joint>
+
+  <!-- ================= SAG TEKER ================= -->
+  <link name="right_wheel">
+    <inertial>
+      <origin xyz="-7.3691E-07 0.012165 2.6237E-07" rpy="0 0 0" />
+      <mass value="0.16888" />
+      <inertia ixx="6.7547E-05" ixy="1.4519E-09" ixz="8.1508E-10"
+               iyy="0.00011323" iyz="-4.7542E-10" izz="6.755E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://lidar_robot_description/meshes/right_wheel.STL" />
+      </geometry>
+      <material name="teker_siyah">
+        <color rgba="0.1 0.1 0.1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0.013 0" rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.0345" length="0.026" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <origin xyz="-0.039007 -0.1263 -0.013" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="right_wheel" />
+    <axis xyz="0 1 0" />
+    <limit effort="10" velocity="20" />
+  </joint>
+
+  <!-- ================= LIDAR ================= -->
+  <link name="lidar_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.13087" />
+      <inertia ixx="5.2304E-05" ixy="0" ixz="0"
+               iyy="5.2304E-05" iyz="0" izz="7.7887E-05" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://lidar_robot_description/meshes/lidar_link.STL" />
+      </geometry>
+      <material name="lidar_gri">
+        <color rgba="1.0 0.0 0.0 1" />
+      </material>
+    </visual>
+    <!-- Lidar: 69 mm cap, 35 mm yukseklik -->
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.0345" length="0.035" />
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <origin xyz="-0.038352 0.029586 0.0745" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="lidar_link" />
+  </joint>
+
+  <link name="imu_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.003" />
+      <inertia ixx="6.6e-08" ixy="0" ixz="0"
+               iyy="1.1e-07" iyz="0" izz="1.7e-07" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.021 0.016 0.003" />
+      </geometry>
+      <material name="imu_mavi">
+        <color rgba="0.0 0.0 1.0 1" />
+      </material>
+    </visual>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <origin xyz="-0.039 0 0.0095" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="imu_link" />
+  </joint>
+
+  <!-- ================= GAZEBO: SURTUNME ================= -->
+  <!-- Govde (yani sarhos teker) kaysin -->
+  <gazebo reference="base_link">
+    <mu1>0.001</mu1>
+    <mu2>0.001</mu2>
+  </gazebo>
+  <!-- Tekerler yolu kavrasin -->
+  <gazebo reference="left_wheel">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="right_wheel">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+
+  <!-- ================= GAZEBO: KLAVYE ILE SURUS (Gazebo Classic / ROS 2 Humble) ================= -->
+  <gazebo>
+    <plugin name="diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <update_rate>50</update_rate>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <!-- Teker merkezleri arasi: 2 x (0.1263 - 0.013), STL'den olculdu -->
+      <wheel_separation>0.2266</wheel_separation>
+      <!-- Lastik dis capi 69 mm, STL'den olculdu -->
+      <wheel_diameter>0.069</wheel_diameter>
+      <max_wheel_torque>2.0</max_wheel_torque>
+      <max_wheel_acceleration>2.0</max_wheel_acceleration>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>false</publish_odom_tf>
+      <publish_wheel_tf>false</publish_wheel_tf>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+    </plugin>
+
+    <!-- Teker acilarini /joint_states'e yayinlar (RViz'de tekerler donsun diye) -->
+    <plugin name="joint_states" filename="libgazebo_ros_joint_state_publisher.so">
+      <update_rate>30</update_rate>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+  <!-- ================= GAZEBO: LIDAR ================= -->
+ <gazebo reference="lidar_link">
+    <sensor name="lidar" type="ray">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>5</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>360</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle>3.14159</max_angle>
+          </horizontal>
+        </scan>
+        <range>
+          <min>0.15</min>
+          <max>6.0</max>
+          <resolution>0.01</resolution>
+        </range>
+        <noise>
+          <type>gaussian</type>
+          <mean>0.0</mean>
+          <stddev>0.03</stddev>
+        </noise>
+      </ray>
+      <plugin name="lidar_plugin" filename="libgazebo_ros_ray_sensor.so">
+        <ros>
+          <remapping>~/out:=scan</remapping>
+        </ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+
+<gazebo reference="imu_link">
+    <sensor name="imu_sensor" type="imu">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>100</update_rate>
+      <imu>
+        <angular_velocity>
+          <x>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>8.7266e-04</stddev>
+            </noise>
+          </x>
+          <y>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>8.7266e-04</stddev>
+            </noise>
+          </y>
+          <z>
+            <noise type="gaussian">
+              <mean>0.0</mean>
+              <stddev>8.7266e-04</stddev>
+            </noise>
+          </z>
+           </angular_velocity>
+        <linear_acceleration>
+          <x>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.0392</stddev>
+              </noise>
+          </x>
+          <y>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.0392</stddev>
+              </noise>
+          </y>
+          <z>
+              <noise type="gaussian">
+                <mean>0.0</mean>
+                <stddev>0.0392</stddev>
+              </noise>
+          </z>
+        </linear_acceleration>
+      </imu>
+      <plugin name="imu_plugin" filename="libgazebo_ros_imu_sensor.so">
+          <ros>
+            <remapping>~/out:=imu</remapping>
+          </ros>
+          <frame_name>imu_link</frame_name>
+          <initial_orientation_as_reference>false</initial_orientation_as_reference>
+        </plugin>
+    </sensor>
+  </gazebo>
+</robot>
